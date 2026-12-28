@@ -19,6 +19,7 @@ from custom_components.auspost.const import (
     CONF_SERVER,
     CONF_SHIP24_API_KEY,
     CONF_SHIP24_POLL_INTERVAL,
+    CONF_SHIP24_WEBHOOK_ENABLED,
     CONF_SHIP24_WEBHOOK_SECRET,
     CONF_USERNAME,
     CONF_WEBHOOK_ID,
@@ -242,6 +243,7 @@ class TestShip24CoordinatorAndWebhook(unittest.IsolatedAsyncioTestCase):
             },
             options={
                 CONF_SHIP24_API_KEY: "s24_test_api_key",
+                CONF_SHIP24_WEBHOOK_ENABLED: True,
                 CONF_SHIP24_WEBHOOK_SECRET: "s24_test_wh_secret",
                 CONF_SHIP24_POLL_INTERVAL: 60,
                 **options,
@@ -393,3 +395,15 @@ class TestShip24CoordinatorAndWebhook(unittest.IsolatedAsyncioTestCase):
         # Unload cleanly unregisters webhook
         self.assertTrue(await async_unload_entry(hass, entry))
         self.assertNotIn("hook_auspost_test", hass._webhooks)
+
+    async def test_webhook_not_registered_when_disabled(self) -> None:
+        hass = HomeAssistant()
+        hass.config_entries.async_forward_entry_setups = AsyncMock()
+        hass.config_entries.async_unload_platforms = AsyncMock(return_value=True)
+        entry = self._entry(**{CONF_SHIP24_WEBHOOK_ENABLED: False})
+
+        self.assertTrue(await async_setup_entry(hass, entry))
+        self.assertEqual(len(entry.background_tasks), 2)
+        self.assertNotIn("hook_auspost_test", hass._webhooks)
+        self.assertFalse(entry.runtime_data.webhook_registered)
+        self.assertTrue(await async_unload_entry(hass, entry))

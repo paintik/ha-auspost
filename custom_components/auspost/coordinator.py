@@ -24,6 +24,7 @@ from .const import (
     CONF_SERVER,
     CONF_SHIP24_API_KEY,
     CONF_SHIP24_POLL_INTERVAL,
+    CONF_SHIP24_WEBHOOK_ENABLED,
     CONF_SHIP24_WEBHOOK_SECRET,
     CONF_USERNAME,
     DEFAULT_ALLOW_FORWARDED,
@@ -31,6 +32,7 @@ from .const import (
     DEFAULT_FOLDER,
     DEFAULT_LOOKBACK_DAYS,
     DEFAULT_SHIP24_POLL_INTERVAL,
+    DEFAULT_SHIP24_WEBHOOK_ENABLED,
     DOMAIN,
     EVENT_PARCEL_UPDATE,
     IMAP_RECONNECT_INITIAL_SECONDS,
@@ -163,7 +165,11 @@ class AusPostCoordinator(DataUpdateCoordinator[AusPostData]):
 
     @property
     def ship24_webhook_enabled(self) -> bool:
-        return bool(self.ship24_api_key or self.ship24_webhook_secret)
+        return bool(
+            self.config_entry.options.get(
+                CONF_SHIP24_WEBHOOK_ENABLED, DEFAULT_SHIP24_WEBHOOK_ENABLED
+            )
+        )
 
     @property
     def active_parcels(self) -> list[Parcel]:

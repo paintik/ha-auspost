@@ -34,6 +34,7 @@ from .const import (
     CONF_SERVER,
     CONF_SHIP24_API_KEY,
     CONF_SHIP24_POLL_INTERVAL,
+    CONF_SHIP24_WEBHOOK_ENABLED,
     CONF_SHIP24_WEBHOOK_SECRET,
     CONF_USERNAME,
     CONF_WEBHOOK_ID,
@@ -43,6 +44,7 @@ from .const import (
     DEFAULT_LOOKBACK_DAYS,
     DEFAULT_PORT,
     DEFAULT_SHIP24_POLL_INTERVAL,
+    DEFAULT_SHIP24_WEBHOOK_ENABLED,
     DOMAIN,
     MAX_DELIVERED_RETENTION_DAYS,
     MAX_LOOKBACK_DAYS,
@@ -272,6 +274,12 @@ class AusPostOptionsFlow(OptionsFlow):
                     CONF_SHIP24_API_KEY: str(
                         user_input.get(CONF_SHIP24_API_KEY, "")
                     ).strip(),
+                    CONF_SHIP24_WEBHOOK_ENABLED: bool(
+                        user_input.get(
+                            CONF_SHIP24_WEBHOOK_ENABLED,
+                            DEFAULT_SHIP24_WEBHOOK_ENABLED,
+                        )
+                    ),
                     CONF_SHIP24_WEBHOOK_SECRET: str(
                         user_input.get(CONF_SHIP24_WEBHOOK_SECRET, "")
                     ).strip(),
@@ -283,13 +291,18 @@ class AusPostOptionsFlow(OptionsFlow):
 
         opts = self.config_entry.options
         webhook_id = self.config_entry.data.get(CONF_WEBHOOK_ID)
+        webhook_path = (
+            f"/api/webhook/{webhook_id}"
+            if webhook_id
+            else "/api/webhook/<generated-on-reload>"
+        )
         if webhook_id and self.hass is not None:
             try:
                 webhook_url = webhook.async_generate_url(self.hass, webhook_id)
             except Exception:  # noqa: BLE001
-                webhook_url = f"/api/webhook/{webhook_id}"
+                webhook_url = webhook_path
         elif webhook_id:
-            webhook_url = f"/api/webhook/{webhook_id}"
+            webhook_url = webhook_path
         else:
             webhook_url = "(generated automatically after saving/reloading)"
 
@@ -330,6 +343,13 @@ class AusPostOptionsFlow(OptionsFlow):
                     CONF_SHIP24_API_KEY,
                     default=opts.get(CONF_SHIP24_API_KEY, ""),
                 ): _PASSWORD_SELECTOR,
+                vol.Required(
+                    CONF_SHIP24_WEBHOOK_ENABLED,
+                    default=opts.get(
+                        CONF_SHIP24_WEBHOOK_ENABLED,
+                        DEFAULT_SHIP24_WEBHOOK_ENABLED,
+                    ),
+                ): bool,
                 vol.Optional(
                     CONF_SHIP24_WEBHOOK_SECRET,
                     default=opts.get(CONF_SHIP24_WEBHOOK_SECRET, ""),
@@ -353,5 +373,8 @@ class AusPostOptionsFlow(OptionsFlow):
         return self.async_show_form(
             step_id="init",
             data_schema=schema,
-            description_placeholders={"webhook_url": webhook_url},
+            description_placeholders={
+                "webhook_url": webhook_url,
+                "webhook_path": webhook_path,
+            },
         )

@@ -1,6 +1,6 @@
 [project]
 name = "ha-auspost"
-version = "0.2.0"
+version = "0.2.1"
 description = "Event-driven (IMAP IDLE + Ship24) Home Assistant integration for Australia Post parcel tracking."
 readme = "README.md"
 license = { text = "MIT" }

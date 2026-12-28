@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.2.1
+
+- Added explicit **Enable Ship24 webhook endpoint** toggle (off by default) so the HA webhook is only registered when opted in — leaving REST-only polling completely private for LAN/Tailscale setups.
+- Displayed the exact **Webhook path** (`/api/webhook/<id>`) in the options dialog alongside the full webhook URL for Tailscale Funnel / reverse proxy setups.
+- Documented **Tailscale Funnel** single-path webhook configuration and REST-only setup in `README.md`.
+
+---
+*Disclaimer: This project is not affiliated with, endorsed by, or associated with Australia Post or Ship24.*  
+*Notice: AI tools were used to assist in the development of this project.*
+
 ## v0.2.0
 
 - Added optional **Ship24 REST API** integration (`au-post`) to retrieve granular facility-by-facility scan details for active parcels discovered via IMAP.

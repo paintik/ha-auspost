@@ -23,6 +23,7 @@ from custom_components.auspost.const import (
     CONF_SERVER,
     CONF_SHIP24_API_KEY,
     CONF_SHIP24_POLL_INTERVAL,
+    CONF_SHIP24_WEBHOOK_ENABLED,
     CONF_SHIP24_WEBHOOK_SECRET,
     CONF_USERNAME,
     CONF_WEBHOOK_ID,
@@ -152,6 +153,9 @@ class TestConfigFlow(unittest.IsolatedAsyncioTestCase):
         form = await flow.async_step_init()
         self.assertEqual(form["type"], "form")
         self.assertIn("hook_123", form["description_placeholders"]["webhook_url"])
+        self.assertEqual(
+            form["description_placeholders"]["webhook_path"], "/api/webhook/hook_123"
+        )
 
         res = await flow.async_step_init(
             {
@@ -159,6 +163,7 @@ class TestConfigFlow(unittest.IsolatedAsyncioTestCase):
                 CONF_LOOKBACK_DAYS: 14,
                 CONF_DELIVERED_RETENTION_DAYS: 10,
                 CONF_SHIP24_API_KEY: "s24_api_key_abc",
+                CONF_SHIP24_WEBHOOK_ENABLED: True,
                 CONF_SHIP24_WEBHOOK_SECRET: "s24_wh_secret_xyz",
                 CONF_SHIP24_POLL_INTERVAL: 60,
             }
@@ -171,6 +176,7 @@ class TestConfigFlow(unittest.IsolatedAsyncioTestCase):
                 CONF_LOOKBACK_DAYS: 14,
                 CONF_DELIVERED_RETENTION_DAYS: 10,
                 CONF_SHIP24_API_KEY: "s24_api_key_abc",
+                CONF_SHIP24_WEBHOOK_ENABLED: True,
                 CONF_SHIP24_WEBHOOK_SECRET: "s24_wh_secret_xyz",
                 CONF_SHIP24_POLL_INTERVAL: 60,
             },

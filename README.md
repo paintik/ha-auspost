@@ -71,10 +71,22 @@
 
 ### 2. Optional Ship24 Setup (Granular Scan Updates)
 
-1. Click **Configure** on the integration card.
-2. Enter your **Ship24 API key** and (recommended) **Ship24 Webhook secret**.
-3. Set **Ship24 REST poll interval** in minutes (default `60`; set to `0` for webhook-only).
-4. Copy the **Ship24 Webhook URL** displayed at the top of the options dialog into your Ship24 dashboard webhook settings *(requires Home Assistant to be reachable externally, e.g. via Nabu Casa or a reverse proxy)*.
+Open **Configure** on the integration card to enable Ship24:
+
+- **REST Polling Only (No Public URL Needed — e.g. Tailscale / LAN-only):**
+  1. Enter your **Ship24 API key**.
+  2. Leave **Enable Ship24 webhook endpoint** unchecked.
+  3. Set **Ship24 REST poll interval** in minutes (default `60`). Outbound polling runs only while active parcels exist and makes zero API calls when idle.
+
+- **Instant Webhooks (Public URL or Tailscale Funnel):**
+  1. Enter your **Ship24 API key**, enable **Enable Ship24 webhook endpoint**, and set your **Ship24 Webhook secret** (enforces `Authorization: Bearer <secret>`).
+  2. *(Optional)* Set **Ship24 REST poll interval** to `0` for webhook-only, or keep `60` as a fallback.
+  3. Copy the **Ship24 Webhook URL** (or **Webhook path** `/api/webhook/<id>`) shown at the top of the options dialog into your Ship24 dashboard webhook settings.
+  4. **Using Tailscale?** You can expose **only** the single webhook path via **Tailscale Funnel** while keeping the rest of Home Assistant private on your tailnet:
+     ```bash
+     tailscale funnel --bg --set-path /api/webhook/<your_webhook_id> http://127.0.0.1:8123/api/webhook/<your_webhook_id>
+     ```
+     Then paste `https://<your-node>.<tailnet>.ts.net/api/webhook/<your_webhook_id>` into Ship24's webhook URL field.
 
 ## Example Automation (Stage Notifications)
 
