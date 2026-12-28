@@ -8,6 +8,7 @@ from typing import Any
 
 import voluptuous as vol
 
+from homeassistant.components import webhook
 from homeassistant.config_entries import (
     ConfigFlow,
     ConfigFlowResult,
@@ -31,17 +32,24 @@ from .const import (
     CONF_PASSWORD,
     CONF_PORT,
     CONF_SERVER,
+    CONF_SHIP24_API_KEY,
+    CONF_SHIP24_POLL_INTERVAL,
+    CONF_SHIP24_WEBHOOK_SECRET,
     CONF_USERNAME,
+    CONF_WEBHOOK_ID,
     DEFAULT_ALLOW_FORWARDED,
     DEFAULT_DELIVERED_RETENTION_DAYS,
     DEFAULT_FOLDER,
     DEFAULT_LOOKBACK_DAYS,
     DEFAULT_PORT,
+    DEFAULT_SHIP24_POLL_INTERVAL,
     DOMAIN,
     MAX_DELIVERED_RETENTION_DAYS,
     MAX_LOOKBACK_DAYS,
+    MAX_SHIP24_POLL_INTERVAL,
     MIN_DELIVERED_RETENTION_DAYS,
     MIN_LOOKBACK_DAYS,
+    MIN_SHIP24_POLL_INTERVAL,
 )
 from .coordinator import AusPostConfigEntry
 from .imap_client import (
@@ -120,6 +128,7 @@ class AusPostConfigFlow(ConfigFlow, domain=DOMAIN):
                         CONF_USERNAME: username,
                         CONF_PASSWORD: password,
                         CONF_FOLDER: folder,
+                        CONF_WEBHOOK_ID: webhook.async_generate_id(),
                     },
                 )
 
@@ -250,7 +259,7 @@ class AusPostOptionsFlow(OptionsFlow):
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Configure forwarded-email acceptance, lookback window, and retention."""
+        """Configure IMAP options and optional Ship24 REST API / webhook settings."""
         if user_input is not None:
             return self.async_create_entry(
                 title="",
@@ -260,10 +269,30 @@ class AusPostOptionsFlow(OptionsFlow):
                     CONF_DELIVERED_RETENTION_DAYS: int(
                         user_input[CONF_DELIVERED_RETENTION_DAYS]
                     ),
+                    CONF_SHIP24_API_KEY: str(
+                        user_input.get(CONF_SHIP24_API_KEY, "")
+                    ).strip(),
+                    CONF_SHIP24_WEBHOOK_SECRET: str(
+                        user_input.get(CONF_SHIP24_WEBHOOK_SECRET, "")
+                    ).strip(),
+                    CONF_SHIP24_POLL_INTERVAL: int(
+                        user_input[CONF_SHIP24_POLL_INTERVAL]
+                    ),
                 },
             )
 
         opts = self.config_entry.options
+        webhook_id = self.config_entry.data.get(CONF_WEBHOOK_ID)
+        if webhook_id and self.hass is not None:
+            try:
+                webhook_url = webhook.async_generate_url(self.hass, webhook_id)
+            except Exception:  # noqa: BLE001
+                webhook_url = f"/api/webhook/{webhook_id}"
+        elif webhook_id:
+            webhook_url = f"/api/webhook/{webhook_id}"
+        else:
+            webhook_url = "(generated automatically after saving/reloading)"
+
         schema = vol.Schema(
             {
                 vol.Required(
@@ -297,6 +326,32 @@ class AusPostOptionsFlow(OptionsFlow):
                         unit_of_measurement="days",
                     )
                 ),
+                vol.Optional(
+                    CONF_SHIP24_API_KEY,
+                    default=opts.get(CONF_SHIP24_API_KEY, ""),
+                ): _PASSWORD_SELECTOR,
+                vol.Optional(
+                    CONF_SHIP24_WEBHOOK_SECRET,
+                    default=opts.get(CONF_SHIP24_WEBHOOK_SECRET, ""),
+                ): _PASSWORD_SELECTOR,
+                vol.Required(
+                    CONF_SHIP24_POLL_INTERVAL,
+                    default=opts.get(
+                        CONF_SHIP24_POLL_INTERVAL, DEFAULT_SHIP24_POLL_INTERVAL
+                    ),
+                ): NumberSelector(
+                    NumberSelectorConfig(
+                        min=MIN_SHIP24_POLL_INTERVAL,
+                        max=MAX_SHIP24_POLL_INTERVAL,
+                        step=1,
+                        mode=NumberSelectorMode.BOX,
+                        unit_of_measurement="min",
+                    )
+                ),
             }
         )
-        return self.async_show_form(step_id="init", data_schema=schema)
+        return self.async_show_form(
+            step_id="init",
+            data_schema=schema,
+            description_placeholders={"webhook_url": webhook_url},
+        )

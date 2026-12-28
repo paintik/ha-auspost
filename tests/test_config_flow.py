@@ -21,7 +21,11 @@ from custom_components.auspost.const import (
     CONF_PASSWORD,
     CONF_PORT,
     CONF_SERVER,
+    CONF_SHIP24_API_KEY,
+    CONF_SHIP24_POLL_INTERVAL,
+    CONF_SHIP24_WEBHOOK_SECRET,
     CONF_USERNAME,
+    CONF_WEBHOOK_ID,
 )
 from custom_components.auspost.imap_client import (
     AusPostAuthError,
@@ -140,15 +144,23 @@ class TestConfigFlow(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(entry.data[CONF_FOLDER], "AusPost")
 
     async def test_options_flow(self) -> None:
-        entry = ConfigEntry()
+        entry = ConfigEntry(data={CONF_WEBHOOK_ID: "hook_123"})
         flow = AusPostOptionsFlow()
+        flow.hass = HomeAssistant()
         flow.config_entry = entry
+
+        form = await flow.async_step_init()
+        self.assertEqual(form["type"], "form")
+        self.assertIn("hook_123", form["description_placeholders"]["webhook_url"])
 
         res = await flow.async_step_init(
             {
                 CONF_ALLOW_FORWARDED: False,
                 CONF_LOOKBACK_DAYS: 14,
                 CONF_DELIVERED_RETENTION_DAYS: 10,
+                CONF_SHIP24_API_KEY: "s24_api_key_abc",
+                CONF_SHIP24_WEBHOOK_SECRET: "s24_wh_secret_xyz",
+                CONF_SHIP24_POLL_INTERVAL: 60,
             }
         )
         self.assertEqual(res["type"], "create_entry")
@@ -158,5 +170,8 @@ class TestConfigFlow(unittest.IsolatedAsyncioTestCase):
                 CONF_ALLOW_FORWARDED: False,
                 CONF_LOOKBACK_DAYS: 14,
                 CONF_DELIVERED_RETENTION_DAYS: 10,
+                CONF_SHIP24_API_KEY: "s24_api_key_abc",
+                CONF_SHIP24_WEBHOOK_SECRET: "s24_wh_secret_xyz",
+                CONF_SHIP24_POLL_INTERVAL: 60,
             },
         )

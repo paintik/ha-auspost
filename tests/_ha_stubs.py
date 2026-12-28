@@ -14,8 +14,85 @@ _T = TypeVar("_T")
 def install_stubs_if_needed() -> None:
     """Install minimal test stubs only for missing third-party packages."""
     _install_aioimaplib_stub()
+    _install_aiohttp_stub()
     _install_voluptuous_stub()
     _install_homeassistant_stubs()
+
+
+def _install_aiohttp_stub() -> None:
+    if "aiohttp" in sys.modules:
+        return
+    try:
+        __import__("aiohttp")
+        return
+    except ImportError:
+        pass
+
+    import json as _json
+
+    mod = types.ModuleType("aiohttp")
+    mod.__path__ = []  # type: ignore[attr-defined]
+
+    class ClientError(Exception):
+        pass
+
+    class ClientTimeout:
+        def __init__(self, total: float | None = None) -> None:
+            self.total = total
+
+    class ClientSession:
+        pass
+
+    web_mod = types.ModuleType("aiohttp.web")
+
+    class Response:
+        def __init__(
+            self,
+            *,
+            status: int = 200,
+            text: str | None = None,
+            body: bytes | None = None,
+            content_type: str = "text/plain",
+        ) -> None:
+            self.status = status
+            self.text = text or ""
+            self.body = body if body is not None else self.text.encode("utf-8")
+            self.content_type = content_type
+
+    class Request:
+        def __init__(
+            self,
+            *,
+            headers: dict[str, str] | None = None,
+            json_data: Any = None,
+            raw_error: Exception | None = None,
+        ) -> None:
+            self.headers = headers or {}
+            self._json_data = json_data
+            self._raw_error = raw_error
+
+        async def json(self) -> Any:
+            if self._raw_error is not None:
+                raise self._raw_error
+            return self._json_data
+
+    def json_response(data: Any, *, status: int = 200) -> Response:
+        return Response(
+            status=status,
+            text=_json.dumps(data),
+            content_type="application/json",
+        )
+
+    web_mod.Response = Response  # type: ignore[attr-defined]
+    web_mod.Request = Request  # type: ignore[attr-defined]
+    web_mod.json_response = json_response  # type: ignore[attr-defined]
+
+    mod.ClientError = ClientError  # type: ignore[attr-defined]
+    mod.ClientTimeout = ClientTimeout  # type: ignore[attr-defined]
+    mod.ClientSession = ClientSession  # type: ignore[attr-defined]
+    mod.web = web_mod  # type: ignore[attr-defined]
+    sys.modules["aiohttp"] = mod
+    sys.modules["aiohttp.web"] = web_mod
 
 
 def _install_aioimaplib_stub() -> None:
@@ -120,8 +197,16 @@ def _install_homeassistant_stubs() -> None:
     class HomeAssistant:
         def __init__(self) -> None:
             self.bus = EventBus()
-            self.config_entries = types.SimpleNamespace()
+            self.config_entries = types.SimpleNamespace(
+                async_update_entry=self._update_entry,
+            )
             self._storage: dict[str, Any] = {}
+            self._webhooks: dict[str, Any] = {}
+
+        @staticmethod
+        def _update_entry(entry: Any, *, data: dict[str, Any] | None = None) -> None:
+            if data is not None:
+                entry.data = dict(data)
 
     def callback(func: Any) -> Any:
         return func
@@ -267,12 +352,14 @@ def _install_homeassistant_stubs() -> None:
             step_id: str,
             data_schema: Any = None,
             errors: dict[str, str] | None = None,
+            description_placeholders: dict[str, str] | None = None,
         ) -> dict[str, Any]:
             return {
                 "type": "form",
                 "step_id": step_id,
                 "data_schema": data_schema,
                 "errors": errors or {},
+                "description_placeholders": description_placeholders or {},
             }
 
         def async_create_entry(
@@ -459,3 +546,51 @@ def _install_homeassistant_stubs() -> None:
     ha_sensor.SensorEntityDescription = SensorEntityDescription  # type: ignore[attr-defined]
     ha_sensor.SensorEntity = SensorEntity  # type: ignore[attr-defined]
     sys.modules["homeassistant.components.sensor"] = ha_sensor
+
+    # homeassistant.components.webhook
+    ha_webhook = types.ModuleType("homeassistant.components.webhook")
+    _counter = {"n": 0}
+
+    def async_generate_id() -> str:
+        _counter["n"] += 1
+        return f"test_webhook_id_{_counter['n']}"
+
+    def async_generate_url(hass: Any, webhook_id: str) -> str:
+        return f"https://example.nabu.casa/api/webhook/{webhook_id}"
+
+    def async_register(
+        hass: Any,
+        domain: str,
+        name: str,
+        webhook_id: str,
+        handler: Any,
+        *,
+        local_only: bool = True,
+        allowed_methods: list[str] | None = None,
+    ) -> None:
+        hass._webhooks[webhook_id] = {
+            "domain": domain,
+            "name": name,
+            "handler": handler,
+            "local_only": local_only,
+            "allowed_methods": allowed_methods,
+        }
+
+    def async_unregister(hass: Any, webhook_id: str) -> None:
+        hass._webhooks.pop(webhook_id, None)
+
+    ha_webhook.async_generate_id = async_generate_id  # type: ignore[attr-defined]
+    ha_webhook.async_generate_url = async_generate_url  # type: ignore[attr-defined]
+    ha_webhook.async_register = async_register  # type: ignore[attr-defined]
+    ha_webhook.async_unregister = async_unregister  # type: ignore[attr-defined]
+    sys.modules["homeassistant.components.webhook"] = ha_webhook
+    sys.modules["homeassistant.components"].webhook = ha_webhook  # type: ignore[attr-defined]
+
+    # homeassistant.helpers.aiohttp_client
+    ha_http = types.ModuleType("homeassistant.helpers.aiohttp_client")
+
+    def async_get_clientsession(hass: Any) -> Any:
+        return types.SimpleNamespace()
+
+    ha_http.async_get_clientsession = async_get_clientsession  # type: ignore[attr-defined]
+    sys.modules["homeassistant.helpers.aiohttp_client"] = ha_http

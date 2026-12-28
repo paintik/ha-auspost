@@ -21,6 +21,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
     CONF_FOLDER,
+    CONF_SHIP24_API_KEY,
     CONF_USERNAME,
     DEFAULT_FOLDER,
     DOMAIN,
@@ -86,6 +87,8 @@ def _active_parcels_attrs(data: AusPostData) -> dict[str, Any]:
                     "tracking_number": p.tracking_number,
                     "sender": p.sender,
                     "status": p.status,
+                    "last_event": p.last_event,
+                    "last_location": p.last_location,
                     "expected_delivery": p.expected_delivery,
                     "destination": p.destination,
                     "last_updated": p.last_updated.isoformat(),
@@ -154,11 +157,13 @@ SUMMARY_SENSORS: tuple[AusPostSummaryDescription, ...] = (
 def _build_device_info(entry: AusPostConfigEntry) -> DeviceInfo:
     username = entry.data.get(CONF_USERNAME, "Mailbox")
     folder = entry.data.get(CONF_FOLDER, DEFAULT_FOLDER)
+    has_ship24 = bool(str(entry.options.get(CONF_SHIP24_API_KEY, "")).strip())
+    mode = "IMAP IDLE + Ship24" if has_ship24 else "IMAP IDLE"
     return DeviceInfo(
         identifiers={(DOMAIN, entry.entry_id)},
         name=f"AusPost ({username})",
         manufacturer=MANUFACTURER,
-        model=f"IMAP IDLE ({folder})",
+        model=f"{mode} ({folder})",
         entry_type=DeviceEntryType.SERVICE,
     )
 
@@ -281,6 +286,10 @@ class AusPostParcelSensor(CoordinatorEntity[AusPostCoordinator], SensorEntity):
                 "expected_delivery": parcel.expected_delivery,
                 "headline": parcel.headline,
                 "subject": parcel.subject,
+                "last_event": parcel.last_event,
+                "last_location": parcel.last_location,
+                "courier": parcel.courier,
+                "ship24_tracker_id": parcel.ship24_tracker_id,
                 "last_updated": parcel.last_updated.isoformat(),
                 "delivered_at": (
                     parcel.delivered_at.isoformat() if parcel.delivered_at else None

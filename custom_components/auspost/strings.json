@@ -51,11 +51,19 @@
     "step": {
       "init": {
         "title": "AusPost Options",
-        "description": "Configure forwarded email matching, initial lookback scan, and delivered parcel retention.",
+        "description": "Configure IMAP matching, retention, and optional Ship24 tracking for granular facility scan updates.\n\nShip24 Webhook URL:\n`{webhook_url}`",
         "data": {
           "allow_forwarded": "Accept redirected/forwarded AusPost emails",
           "lookback_days": "Initial lookback scan window (days)",
-          "delivered_retention_days": "Keep delivered parcels for (days)"
+          "delivered_retention_days": "Keep delivered parcels for (days)",
+          "ship24_api_key": "Ship24 API key (optional)",
+          "ship24_webhook_secret": "Ship24 Webhook secret (optional)",
+          "ship24_poll_interval": "Ship24 REST poll interval (minutes)"
+        },
+        "data_description": {
+          "ship24_api_key": "Used to register active AusPost tracking numbers and poll Ship24 REST API for granular scan events.",
+          "ship24_webhook_secret": "Bearer secret from your Ship24 webhook settings. When set, incoming webhooks must send a matching Authorization header.",
+          "ship24_poll_interval": "How often to poll Ship24 while active (non-delivered) parcels exist. Set to 0 to disable REST polling and use webhooks only. Zero calls are made when no parcels are active."
         }
       }
     }
