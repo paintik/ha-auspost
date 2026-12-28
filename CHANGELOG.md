@@ -7,7 +7,6 @@
 - Documented **Tailscale Funnel** single-path webhook configuration and REST-only setup in `README.md`.
 
 ---
-*Disclaimer: This project is not affiliated with, endorsed by, or associated with Australia Post or Ship24.*  
 *Notice: AI tools were used to assist in the development of this project.*
 
 ## v0.2.0
@@ -21,7 +20,6 @@
 - Tidied `README.md` with the Australia Post logo, an unofficial/non-affiliation disclaimer, and updated automation examples.
 
 ---
-*Disclaimer: This project is not affiliated with, endorsed by, or associated with Australia Post or Ship24.*  
 *Notice: AI tools were used to assist in the development of this project.*
 
 ## v0.1.0
