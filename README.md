@@ -1,24 +1,56 @@
-# Australia Post (`ha-auspost`) for Home Assistant
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/paintik/ha-auspost/main/custom_components/auspost/brand/dark_logo.png" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/paintik/ha-auspost/main/custom_components/auspost/brand/logo.png" />
+    <img alt="Australia Post" src="https://raw.githubusercontent.com/paintik/ha-auspost/main/custom_components/auspost/brand/logo.png" width="320" />
+  </picture>
+</p>
 
-Event-driven Home Assistant custom integration that monitors an IMAP mailbox in real time using **IMAP IDLE** (RFC 2177) for Australia Post parcel notifications, and optionally pairs with the **Ship24 REST API & Webhooks** (`au-post`) to deliver granular facility-by-facility scan updates and per-stage notifications.
+<h1 align="center">Australia Post (<code>ha-auspost</code>) for Home Assistant</h1>
+
+<p align="center">
+  Event-driven Home Assistant integration for tracking Australia Post parcels via real-time <strong>IMAP IDLE</strong> email push and optional <strong>Ship24 REST API &amp; Webhooks</strong> for granular facility-by-facility scan updates.
+</p>
+
+<p align="center">
+  <a href="https://github.com/paintik/ha-auspost/actions/workflows/validate.yml">
+    <img src="https://github.com/paintik/ha-auspost/actions/workflows/validate.yml/badge.svg" alt="Validate" />
+  </a>
+  <a href="https://github.com/paintik/ha-auspost/releases">
+    <img src="https://img.shields.io/github/v/release/paintik/ha-auspost" alt="Latest Release" />
+  </a>
+  <a href="https://github.com/paintik/ha-auspost/blob/main/LICENSE">
+    <img src="https://img.shields.io/github/license/paintik/ha-auspost" alt="License" />
+  </a>
+</p>
+
+---
 
 ## Features
 
-- **Real-time IMAP IDLE push**: Persistent `aioimaplib` connection (`cloud_push`) wakes immediately when Australia Post emails arrive, pre-filtering via header-only peeks (`BODY.PEEK`) without ever marking emails as read.
-- **Optional Ship24 REST API + Webhook integration (Australia Post `au-post`)**:
-  - Automatically registers active tracking numbers discovered via IMAP with Ship24.
-  - **Real-time Ship24 Webhook** (`/api/webhook/<id>`) with constant-time `Authorization: Bearer <secret>` verification for instant facility scan updates.
-  - **Conditional REST polling** (default: every 60 minutes, configurable, or `0` for webhook-only) that **only polls while active (non-delivered) parcels exist** — zero API calls when no parcels are in progress, and stops polling each parcel once delivered.
-  - Fires `auspost_parcel_update` for **every new scan stage** (e.g., sorting facility, in transit, local processing, onboard for delivery, delivered) with `event_description` and `location`, deduplicated by Ship24 `eventId`.
-- **Mailbox-friendly & persistent**:
-  - Works with both **direct** AusPost emails (`@notifications.auspost.com.au`) and **redirected/forwarded** emails.
-  - One-time startup lookback (default 30 days) persisted via HA `.storage` across restarts.
-  - Auto-prunes delivered parcels after a configurable retention period (default 7 days).
-- **Clean HA entities & brand assets**:
-  - Local Australia Post brand icons & logos (`custom_components/auspost/brand/`, light & dark mode) for Home Assistant 2026.3+.
-  - Summary sensors: `Active parcels`, `Out for delivery`, `Awaiting collection`, `Delivered today`, and `Last update` (diagnostic).
-  - Dynamic per-parcel `ENUM` sensors (`Label created`, `We've got it`, `In transit`, `Out for delivery`, `Awaiting collection`, `Attempted delivery`, `Delayed`, `Delivered`) with sender, destination, expected delivery, `last_event`, `last_location`, `courier`, and scan `history`.
-- **Secure credentials**: Masked IMAP and Ship24 inputs stored in HA config storage, automatic **Reauth Flow** on IMAP auth errors, **Reconfigure Flow**, and redacted diagnostics.
+- **Real-time IMAP IDLE push**: Maintains a persistent `aioimaplib` connection (`cloud_push`) that wakes instantly when Australia Post emails arrive, pre-filtering via header-only peeks (`BODY.PEEK`) without ever marking emails as read.
+- **Optional Ship24 REST API & Webhooks (`au-post`)**:
+  - Automatically registers active Australia Post tracking numbers discovered via IMAP with Ship24.
+  - **Real-time Webhook** (`/api/webhook/<id>`) with constant-time `Authorization: Bearer <secret>` verification for instant facility scan updates.
+  - **Conditional REST polling** (default: every 60 minutes, or `0` for webhook-only) that **only polls while active (non-delivered) parcels exist** — zero API calls when idle, and stops polling each parcel once delivered.
+  - Fires `auspost_parcel_update` for **every new scan stage** (sorting facilities, in transit, local processing, onboard for delivery, delivered) with `event_description` and `location`, deduplicated by `eventId`.
+- **Direct & forwarded email support**: Works with direct `@notifications.auspost.com.au` emails or forwarded emails in a dedicated mailbox/folder, filtering out non-tracking promotional emails.
+- **Persistent state & auto-pruning**: One-time startup lookback (default 30 days) saved to HA `.storage` across restarts, with configurable delivered-parcel retention (default 7 days).
+- **Native Home Assistant experience**:
+  - Local Australia Post brand icons & logos (light & dark mode) for Home Assistant 2026.3+.
+  - Masked credential storage, automatic **Reauth Flow**, **Reconfigure Flow**, and redacted diagnostics.
+
+## Entities & Events
+
+| Entity / Event | Description |
+| --- | --- |
+| `sensor.auspost_*_active_parcels` | Count of in-progress parcels (attributes include parcel list with status, `last_event`, `last_location`, and ETA) |
+| `sensor.auspost_*_out_for_delivery` | Count of parcels currently out for delivery |
+| `sensor.auspost_*_awaiting_collection` | Count of parcels ready for pickup / awaiting collection |
+| `sensor.auspost_*_delivered_today` | Count of parcels delivered today |
+| `sensor.auspost_*_last_update` | Diagnostic timestamp of the most recent parcel update |
+| Dynamic per-parcel `ENUM` sensors | One sensor per tracked parcel (`label_created`, `weve_got_it`, `in_transit`, `out_for_delivery`, `awaiting_collection`, `attempted_delivery`, `delayed`, `delivered`) with sender, destination, expected delivery, `last_event`, `last_location`, `courier`, and scan `history` |
+| `auspost_parcel_update` event | Fired on the HA event bus for live status transitions and every new Ship24 scan stage |
 
 ## Installation (HACS)
 
@@ -28,19 +60,23 @@ Event-driven Home Assistant custom integration that monitors an IMAP mailbox in 
 
 ## Configuration
 
+### 1. IMAP Mailbox Setup
+
 1. Go to **Settings → Devices & Services → + Add Integration** → search **Australia Post (AusPost)**.
 2. Enter your IMAP details:
    - **IMAP server**: e.g. `imap.gmail.com`, `imap.mail.me.com`, `imap.fastmail.com`
    - **Port**: `993` (SSL/TLS)
    - **Username & Password**: For Gmail / iCloud, use an **App Password**.
    - **Folder**: `INBOX` (or a dedicated label/folder where AusPost emails are filtered).
-3. Click **Configure** on the integration card to adjust IMAP options and optionally enable **Ship24**:
-   - **Ship24 API key**: Your Ship24 API key (used to register active parcels and poll Ship24 REST API).
-   - **Ship24 Webhook secret**: Your Ship24 webhook secret (verified via `Authorization: Bearer <secret>`).
-   - **Ship24 REST poll interval**: Poll interval in minutes while active parcels exist (default `60`; set to `0` for webhook-only).
-   - Copy the **Ship24 Webhook URL** displayed at the top of the options form into your Ship24 dashboard webhook settings (requires Home Assistant to be reachable externally, e.g. via Nabu Casa or a reverse proxy).
 
-## Example Automation (Notify on Every Stage of the Journey)
+### 2. Optional Ship24 Setup (Granular Scan Updates)
+
+1. Click **Configure** on the integration card.
+2. Enter your **Ship24 API key** and (recommended) **Ship24 Webhook secret**.
+3. Set **Ship24 REST poll interval** in minutes (default `60`; set to `0` for webhook-only).
+4. Copy the **Ship24 Webhook URL** displayed at the top of the options dialog into your Ship24 dashboard webhook settings *(requires Home Assistant to be reachable externally, e.g. via Nabu Casa or a reverse proxy)*.
+
+## Example Automation (Stage Notifications)
 
 ```yaml
 alias: AusPost parcel stage notification
@@ -62,10 +98,18 @@ action:
         {% endif %}
 ```
 
-## Running Tests
+## Development & Tests
 
 ```bash
 python3 -m unittest discover -s tests -v
 # or
 pytest -v
 ```
+
+---
+
+## Disclaimer
+
+This is an independent, unofficial community project and is **not affiliated with, endorsed by, sponsored by, or associated with Australia Post (Australian Postal Corporation) or Ship24**. All product names, logos, and trademarks are the property of their respective owners.
+
+*Notice: AI tools were used to assist in the development of this project.*
