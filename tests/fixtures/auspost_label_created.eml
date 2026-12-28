@@ -1,0 +1,24 @@
+Return-Path: <bounce-DEMO001@bounce.notifications.auspost.com.au>
+From: "Australia Post" <noreply@notifications.auspost.com.au>
+To: <recipient@example.com>
+Subject: Your parcel is being prepared by the sender
+Date: Sat, 28 Nov 2026 13:07:04 -0600
+Reply-To: "Australia Post" <noreply@notifications.auspost.com.au>
+Message-ID: <msg-label-001@bounce.notifications.auspost.com.au>
+MIME-Version: 1.0
+Content-Type: text/html; charset="utf-8"
+
+<!DOCTYPE html>
+<html>
+<head><title>Australia Post</title><style>.x{color:#000}</style></head>
+<body>
+<div class="preheader"><span class="preheader">Label created by sender.</span></div>
+<table>
+  <tr><th><h1>Label created by sender</h1></th></tr>
+  <tr><th>From <strong>Acme Gadgets Pty Ltd</strong> <br /> Tracking number: <strong>99ABC1234567</strong></th></tr>
+  <tr><td>Delivering to:</td><td>NSW 2000</td></tr>
+  <tr><th>The sender is preparing your parcel. We'll send you another email letting you know when you can expect it.</th></tr>
+  <tr><th>This email was sent by Australia&nbsp;Post, 480&nbsp;Swan&nbsp;Street, RICHMOND VIC 3121.</th></tr>
+</table>
+</body>
+</html>

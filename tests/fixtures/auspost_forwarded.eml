@@ -1,0 +1,17 @@
+From: "Personal Account" <user@example.com>
+To: <dummy-ha-mailbox@example.com>
+Subject: Fwd: Your parcel from Example Store is ready to collect
+Date: Wed, 02 Dec 2026 09:00:00 +1100
+Message-ID: <msg-fwd-005@example.com>
+MIME-Version: 1.0
+Content-Type: text/html; charset="utf-8"
+
+<html><body>
+<div>---------- Forwarded message ---------<br/>
+From: Australia Post &lt;noreply@notifications.auspost.com.au&gt;<br/>
+Subject: Your parcel from Example Store is ready to collect</div>
+<h1>Ready to collect</h1>
+<div>From <strong>Example Store</strong><br/>Tracking number: <strong>77XYZ9876543</strong></div>
+<div>Delivering to: VIC 3000</div>
+<div>This email was sent by Australia Post, 480 Swan Street, RICHMOND VIC 3121.</div>
+</body></html>

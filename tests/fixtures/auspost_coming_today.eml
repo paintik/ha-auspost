@@ -1,0 +1,23 @@
+Return-Path: <bounce-DEMO003@bounce.notifications.auspost.com.au>
+From: "Australia Post" <noreply@notifications.auspost.com.au>
+To: <recipient@example.com>
+Subject: Your parcel from Acme Gadgets Pty Ltd is coming today
+Date: Tue, 01 Dec 2026 14:15:00 -0600
+Reply-To: "Australia Post" <noreply@notifications.auspost.com.au>
+Message-ID: <msg-today-003@bounce.notifications.auspost.com.au>
+MIME-Version: 1.0
+Content-Type: text/html; charset="utf-8"
+
+<!DOCTYPE html>
+<html>
+<head><title>Australia Post</title></head>
+<body>
+<div class="preheader"><span class="preheader">Onboard for delivery today.</span></div>
+<table>
+  <tr><th><h1>It's coming today</h1></th></tr>
+  <tr><th>From <strong>Acme Gadgets Pty Ltd</strong> <br /> Tracking number: <strong>99ABC1234567</strong></th></tr>
+  <tr><td>Delivering to:</td><td><strong>NSW 2000</strong></td></tr>
+  <tr><td>Expected delivery:</td><td><strong>Today, Tuesday 02 Dec 2026*</strong></td></tr>
+</table>
+</body>
+</html>

@@ -1,0 +1,95 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect AusPost Mailbox (IMAP IDLE)",
+        "description": "Enter IMAP credentials for the mailbox receiving Australia Post notifications (direct or forwarded). Uses real-time IMAP IDLE push without marking emails as read.",
+        "data": {
+          "server": "IMAP server",
+          "port": "IMAP port (SSL/TLS)",
+          "username": "Email / username",
+          "password": "Password / App Password",
+          "folder": "Mailbox folder"
+        },
+        "data_description": {
+          "password": "For Gmail/iCloud, use an App Password. Stored securely in Home Assistant config storage.",
+          "folder": "Folder to monitor (e.g. INBOX or an AusPost label/folder)."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate AusPost Mailbox",
+        "description": "IMAP login failed for {username}. Enter an updated password or App Password.",
+        "data": {
+          "password": "New password / App Password"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure AusPost Mailbox",
+        "description": "Update your IMAP server, folder, or credentials (leave password blank to keep the current one).",
+        "data": {
+          "server": "IMAP server",
+          "port": "IMAP port (SSL/TLS)",
+          "username": "Email / username",
+          "password": "New password / App Password (optional)",
+          "folder": "Mailbox folder"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Unable to connect to the IMAP server. Check host, port, and TLS availability.",
+      "invalid_auth": "Invalid IMAP username or password/App Password.",
+      "invalid_folder": "Mailbox folder not found.",
+      "unknown": "Unexpected error while connecting to IMAP."
+    },
+    "abort": {
+      "already_configured": "This mailbox and folder are already configured.",
+      "reauth_successful": "IMAP credentials updated successfully.",
+      "reconfigure_successful": "AusPost mailbox settings updated successfully."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "AusPost Options",
+        "description": "Configure forwarded email matching, initial lookback scan, and delivered parcel retention.",
+        "data": {
+          "allow_forwarded": "Accept redirected/forwarded AusPost emails",
+          "lookback_days": "Initial lookback scan window (days)",
+          "delivered_retention_days": "Keep delivered parcels for (days)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active_parcels": {
+        "name": "Active parcels"
+      },
+      "out_for_delivery": {
+        "name": "Out for delivery"
+      },
+      "awaiting_collection": {
+        "name": "Awaiting collection"
+      },
+      "delivered_today": {
+        "name": "Delivered today"
+      },
+      "last_update": {
+        "name": "Last update"
+      },
+      "parcel": {
+        "state": {
+          "label_created": "Label created",
+          "weve_got_it": "We've got it",
+          "in_transit": "In transit",
+          "out_for_delivery": "Out for delivery",
+          "awaiting_collection": "Awaiting collection",
+          "attempted_delivery": "Attempted delivery",
+          "delayed": "Delayed",
+          "delivered": "Delivered",
+          "unknown": "Unknown"
+        }
+      }
+    }
+  }
+}
